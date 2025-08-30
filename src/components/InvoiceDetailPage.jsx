@@ -62,22 +62,27 @@ const InvoiceDetailPage = () => {
   };
 
   const handleDownloadPDF = async () => {
-    setIsDownloading(true);
-    try {
-      const { data } = await downloadInvoicePDF(invoiceId);
-      const url = window.URL.createObjectURL(new Blob([data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `invoice-${invoiceId}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (error) {
-      message.error("Failed to download PDF.");
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  setIsDownloading(true);
+  try {
+    const { data } = await downloadInvoicePDF(invoiceId); // data is a Blob
+    const url = window.URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `invoice-${invoiceId}.pdf`; // filename
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error(error);
+    message.error('Failed to download PDF.');
+  } finally {
+    setIsDownloading(false);
+  }
+};
+
+
+
 
   const getStatusColor = (status) => {
     switch (status) {

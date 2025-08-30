@@ -1,7 +1,12 @@
 import axios from 'axios';
 
 // Create an Axios instance with a base URL for your server
-const API = axios.create({ baseURL: 'https://billing-app-server-ujut.onrender.com/api' });
+const API = axios.create({
+  baseURL:
+    process.env.NODE_ENV === "development"
+      ? "http://localhost:5001/api" // Local backend
+      : "https://billing-app-server-ujut.onrender.com/api", // Render backend
+});
 
 /**
  * This is an interceptor. It's a powerful feature from Axios.
@@ -37,6 +42,5 @@ export const createInvoice = (newInvoice) => API.post('/invoices', newInvoice);
 export const sendInvoiceEmail = (id) => API.post(`/invoices/${id}/send`);
 
 // For the PDF, we need to handle the response as a blob of data
-export const downloadInvoicePDF = (id) => API.get(`/invoices/${id}/download`, {
-  responseType: 'blob',
-});
+export const downloadInvoicePDF = (id) =>
+  API.get(`/invoices/${id}/download`, { responseType: 'blob' });
